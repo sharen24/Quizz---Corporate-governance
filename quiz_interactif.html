@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Board Structure Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .quiz-container {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 600px;
+    }
+    h2 {
+      margin-bottom: 1rem;
+    }
+    .option {
+      display: block;
+      background: #f1f1f1;
+      margin: 0.5rem 0;
+      padding: 0.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .option:hover {
+      background: #e0e0e0;
+    }
+    .hidden {
+      display: none;
+    }
+    .result {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 1rem;
+      text-align: center;
+    }
+    button {
+      margin-top: 1rem;
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      background: #0077cc;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #005fa3;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h2 id="question">Question text</h2>
+    <div id="options"></div>
+    <button id="nextBtn" class="hidden">Next</button>
+    <div id="result" class="result hidden"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "Quelle est la taille de votre société ?",
+        options: ["Petite start-up", "Moyenne entreprise", "Grande société cotée"],
+        scores: ["two-tier", "hybrid", "one-tier"]
+      },
+      {
+        question: "Quel est votre objectif principal en matière de gouvernance ?",
+        options: ["Rapidité de décision", "Contrôle renforcé", "Équilibre entre les deux"],
+        scores: ["one-tier", "two-tier", "hybrid"]
+      },
+      {
+        question: "Votre actionnariat est...",
+        options: ["Concentré (famille, fondateurs)", "Diversifié", "International"],
+        scores: ["two-tier", "hybrid", "one-tier"]
+      }
+    ];
+
+    let currentQuestion = 0;
+    let answers = [];
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultEl = document.getElementById("result");
+
+    function loadQuestion() {
+      questionEl.textContent = quizData[currentQuestion].question;
+      optionsEl.innerHTML = "";
+      quizData[currentQuestion].options.forEach((opt, index) => {
+        const div = document.createElement("div");
+        div.classList.add("option");
+        div.textContent = opt;
+        div.onclick = () => selectOption(index);
+        optionsEl.appendChild(div);
+      });
+    }
+
+    function selectOption(index) {
+      answers.push(quizData[currentQuestion].scores[index]);
+      nextBtn.classList.remove("hidden");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+      nextBtn.classList.add("hidden");
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      questionEl.classList.add("hidden");
+      optionsEl.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      
+      const counts = {"one-tier": 0, "two-tier": 0, "hybrid": 0};
+      answers.forEach(a => counts[a]++);
+      
+      let final = Object.keys(counts).reduce((a,b) => counts[a] > counts[b] ? a : b);
+      
+      let message = "";
+      if(final === "one-tier") message = "Votre société correspond mieux au modèle One-tier (conseil d'administration unique).";
+      if(final === "two-tier") message = "Votre société correspond mieux au modèle Two-tier (directoire et conseil de surveillance).";
+      if(final === "hybrid") message = "Votre société correspond à un modèle hybride, adapté à une gouvernance équilibrée.";
+
+      resultEl.textContent = message;
+      resultEl.classList.remove("hidden");
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
